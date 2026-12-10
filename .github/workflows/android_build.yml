@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
   workflow_dispatch: # Memungkinkan kamu klik "Run workflow" manual di GitHub
 
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - name: Setup Godot Engine
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: "4.2.2" # Pastikan ini sama dengan versi Godot di komputermu
+          version: "4.2.2"
           use-dotnet: false
           include-templates: true
 
@@ -23,30 +23,15 @@ jobs:
         run: |
           godot --headless --path . --import
 
-      # (OPSIONAL) Langkah ini hanya berjalan jika kamu sudah mengatur Secrets Keystore
-      - name: Setup Keystore
-        run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > keystore.jks
-
-      - name: Export Android APK
-        env:
-          # Godot membaca environment variable ini secara otomatis untuk signing
-          GODOT_ANDROID_KEYSTORE_PATH: "keystore.jks"
-          GODOT_ANDROID_KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
-          GODOT_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      - name: Export Android APK (Debug)
         run: |
           mkdir -p build/android
-          # Jika Secrets belum diset, fallback ke export-debug (tanpa signing)
-          if [ -f "keystore.jks" ]; then
-            godot --headless --path . --export-release "Android" build/android/TumbuhanLawanHantu.apk
-          else
-            echo "Keystore tidak ditemukan, melakukan build Debug..."
-            godot --headless --path . --export-debug "Android" build/android/TumbuhanLawanHantu-debug.apk
-          fi
+          # Membuat APK versi Debug (tidak butuh keystore signing)
+          godot --headless --path . --export-debug "Android" build/android/TumbuhanLawanHantu-Debug.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Android-APK
+          name: TumbuhanLawanHantu-APK
           path: build/android/*.apk
           retention-days: 14
