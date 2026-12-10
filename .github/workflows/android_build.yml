@@ -19,23 +19,35 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      # --- LANGKAH BARU: Instal Java (JDK 17) untuk Gradle ---
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Import Project
         run: |
           godot --headless --path . --import
+
+      # --- LANGKAH BARU: Instal Android Build Template ---
+      - name: Install Android Build Template
+        run: |
+          godot --headless --path . --install-android-build-template
 
       # --- LANGKAH BARU: Membuat debug keystore secara otomatis ---
       - name: Create Debug Keystore
         run: |
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
 
-      - name: Export Android APK (Debug)
+      - name: Export Android APK (Debug with Gradle)
         env:
-          # Memberitahu Godot lokasi keystore yang baru dibuat
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: "debug.keystore"
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: "androiddebugkey"
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: "android"
         run: |
           mkdir -p build/android
+          # Gunakan --export-debug agar menggunakan debug keystore yang baru dibuat
           godot --headless --path . --export-debug "Android" build/android/TumbuhanLawanHantu-Debug.apk
 
       - name: Upload APK Artifact
