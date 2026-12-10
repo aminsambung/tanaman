@@ -1,0 +1,29 @@
+{
+  "project": "Tumbuhan Lawan Hantu",
+  "version": "1.0.0-candidate",
+  "engine": "Godot 4.2+",
+  "targets": [
+    "Android",
+    "iOS"
+  ],
+  "game_mode": "offline single-player",
+  "orientation": "landscape",
+  "features": [
+    "sprite-sheet frame animation",
+    "audio settings",
+    "music and SFX",
+    "tutorial",
+    "plant upgrades",
+    "local save",
+    "five levels and boss"
+  ],
+  "verification": {
+    "godot_import": false,
+    "runtime_gameplay": false,
+    "android_device_test": false,
+    "ios_device_test": false,
+    "android_release_build": false,
+    "ios_release_build": false
+  },
+  "release_status": "source candidate only; requires Godot import, runtime QA, signing and platform exports"
+}
